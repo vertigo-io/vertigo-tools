@@ -38,6 +38,82 @@
 		</sequential>
 	</macrodef>
 
+	<target name="4.5.0 to 4.6.0" description="Usefull renames from 4.5.0 to 4.6.0">
+		<!-- AuthorizationManagerImpl.findSecuredEntity moves to AuthorizationUtil (API). Only the files importing the Vertigo
+		     AuthorizationManagerImpl, or calling it by its full name, are changed : a class of the same name of a project is not touched.
+		     The import of AuthorizationManagerImpl is kept : remove it with "organize imports" if it is not used anymore. -->
+		<echo message="Fixed in *.java : AuthorizationManagerImpl.findSecuredEntity(...) to AuthorizationUtil.findSecuredEntity(...)" />
+		<countModified includes="**/*.java">
+			<replaceregexp encoding="${src.encoding}" flags="g" byline="true">
+				<fileset dir="${src.path}">
+					<include name="**/*.java" />
+				</fileset>
+				<regexp pattern="\bio\.vertigo\.account\.impl\.authorization\.AuthorizationManagerImpl\.findSecuredEntity\(" />
+				<substitution expression="io.vertigo.account.authorization.AuthorizationUtil.findSecuredEntity(" />
+			</replaceregexp>
+			<replaceregexp encoding="${src.encoding}" flags="m">
+				<fileset dir="${src.path}">
+					<include name="**/*.java" />
+					<containsregexp expression="(?&lt;![\w.])AuthorizationManagerImpl\.findSecuredEntity\(" />
+					<not><contains text="import io.vertigo.account.authorization.AuthorizationUtil;" /></not>
+				</fileset>
+				<regexp pattern="^(import io\.vertigo\.account\.impl\.authorization\.(?:AuthorizationManagerImpl|\*);(\r?\n))" />
+				<substitution expression="\1import io.vertigo.account.authorization.AuthorizationUtil;\2" />
+			</replaceregexp>
+			<replaceregexp encoding="${src.encoding}" flags="g" byline="true">
+				<fileset dir="${src.path}">
+					<include name="**/*.java" />
+					<containsregexp expression="^import io\.vertigo\.account\.impl\.authorization\.(?:AuthorizationManagerImpl|\*);" />
+				</fileset>
+				<regexp pattern="(?&lt;![\w.])AuthorizationManagerImpl\.findSecuredEntity\(" />
+				<substitution expression="AuthorizationUtil.findSecuredEntity(" />
+			</replaceregexp>
+		</countModified>
+
+		<!-- WebAuthenticationManagerImpl.isJsonRequest moves to WebAuthenticationUtil, in the same package. Same limits as above. -->
+		<echo message="Fixed in *.java : WebAuthenticationManagerImpl.isJsonRequest(...) to WebAuthenticationUtil.isJsonRequest(...)" />
+		<countModified includes="**/*.java">
+			<replaceregexp encoding="${src.encoding}" flags="g" byline="true">
+				<fileset dir="${src.path}">
+					<include name="**/*.java" />
+				</fileset>
+				<regexp pattern="\bio\.vertigo\.vega\.impl\.authentication\.WebAuthenticationManagerImpl\.isJsonRequest\(" />
+				<substitution expression="io.vertigo.vega.impl.authentication.WebAuthenticationUtil.isJsonRequest(" />
+			</replaceregexp>
+			<replaceregexp encoding="${src.encoding}" flags="m">
+				<fileset dir="${src.path}">
+					<include name="**/*.java" />
+					<containsregexp expression="(?&lt;![\w.])WebAuthenticationManagerImpl\.isJsonRequest\(" />
+					<not><contains text="import io.vertigo.vega.impl.authentication.WebAuthenticationUtil;" /></not>
+				</fileset>
+				<regexp pattern="^(import io\.vertigo\.vega\.impl\.authentication\.WebAuthenticationManagerImpl;(\r?\n))" />
+				<substitution expression="\1import io.vertigo.vega.impl.authentication.WebAuthenticationUtil;\2" />
+			</replaceregexp>
+			<replaceregexp encoding="${src.encoding}" flags="g" byline="true">
+				<fileset dir="${src.path}">
+					<include name="**/*.java" />
+					<containsregexp expression="^import io\.vertigo\.vega\.impl\.authentication\.(?:WebAuthenticationManagerImpl|\*);" />
+				</fileset>
+				<regexp pattern="(?&lt;![\w.])WebAuthenticationManagerImpl\.isJsonRequest\(" />
+				<substitution expression="WebAuthenticationUtil.isJsonRequest(" />
+			</replaceregexp>
+		</countModified>
+
+		<!-- [Social] message key renamed : the uses in the java code and the overridden messages -->
+		<echo message="Fixed in *.java, *.properties : TEMPO_MAIL_ADRESS_MAIL_INVALID to TEMPO_MAIL_ADDRESS_MAIL_INVALID" />
+		<countModified includes="**/*.java,**/*.properties">
+			<replaceregexp encoding="${src.encoding}" flags="g" byline="true">
+				<fileset dir="${src.path}">
+					<include name="**/*.java" />
+					<include name="**/*.properties" />
+				</fileset>
+				<!-- the whole key only (a longer key holding it is not touched) -->
+				<regexp pattern="\bTEMPO_MAIL_ADRESS_MAIL_INVALID\b" />
+				<substitution expression="TEMPO_MAIL_ADDRESS_MAIL_INVALID" />
+			</replaceregexp>
+		</countModified>
+	</target>
+
 	<target name="4.4.1 to 4.5.0" description="Usefull renames from 4.4.1 to 4.5.0">
 		<echo message="Fixed in *.html : th:url=&quot;'@{/x}'&quot; (the text @{/x}) to th:url=&quot;@{/x}&quot; (the link), also the other url params (downloadUrl, sortUrl...)" />
 		<countModified includes="**/*.html">
